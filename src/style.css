@@ -157,3 +157,32 @@ button{font:inherit}
  .deal-shuffle span:nth-child(1){left:2px}
  .deal-shuffle span:nth-child(2){right:2px}
 }
+
+
+/* KEEP THE RIFFLE SHUFFLE CLEARLY VISIBLE */
+.deal-shuffle{
+  opacity:0;
+  animation:shuffleShow .2s ease 1.42s forwards;
+}
+.deal-shuffle span{
+  animation-duration:1.05s;
+  animation-timing-function:cubic-bezier(.22,.72,.24,1);
+  animation-delay:1.62s;
+  animation-fill-mode:both;
+}
+.deal-shuffle span:nth-child(1){animation-name:riffleLeft}
+.deal-shuffle span:nth-child(2){animation-name:riffleRight}
+@keyframes riffleLeft{
+  0%{transform:translate(-4px,0) rotate(-12deg)}
+  20%{transform:translate(-20px,-12px) rotate(-18deg)}
+  48%{transform:translate(13px,9px) rotate(8deg)}
+  72%{transform:translate(34px,3px) rotate(3deg)}
+  100%{transform:translate(31px,3px) scaleX(.78);opacity:0}
+}
+@keyframes riffleRight{
+  0%{transform:translate(4px,0) rotate(12deg)}
+  20%{transform:translate(20px,-12px) rotate(18deg)}
+  48%{transform:translate(-13px,9px) rotate(-8deg)}
+  72%{transform:translate(-34px,3px) rotate(-3deg)}
+  100%{transform:translate(-31px,3px) scaleX(.78);opacity:0}
+}
