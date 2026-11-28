@@ -112,3 +112,11 @@ button{font:inherit}
 .colour-advice p{margin:9px 0 0!important;font-size:10px!important;line-height:1.45;color:#d8d8e8!important}.colour-advice p b{color:#ffdf70}
 .peek-divider{margin-top:17px;color:#9b9db8;font-size:8px;font-weight:900;letter-spacing:1.6px}
 @media(max-width:650px){.color-picker-card{padding:22px 15px;max-height:88vh}.peek-card{width:27px;height:40px}.peek-card b{font-size:13px}.colour-percent-row{gap:3px}.colour-percent{font-size:7px;gap:3px}.colour-percent strong{font-size:9px}}
+
+
+/* FIX: keep the wild-colour picker above every game layer and tappable on phones */
+.color-overlay{z-index:9999;pointer-events:auto;isolation:isolate}
+.color-picker-card{position:relative;z-index:10000;pointer-events:auto}
+.color-options{position:relative;z-index:10001;pointer-events:auto}
+.color-choice{position:relative;z-index:10002;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.color-choice:active{transform:scale(.96);filter:brightness(1.2)}
