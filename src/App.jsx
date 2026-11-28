@@ -1,345 +1,247 @@
+import React, { useEffect, useState } from "react";
+import "./style.css";
 
-import React, { useState, useEffect } from "react";
+const COLORS = ["red", "blue", "green", "yellow"];
+const COLOR_HEX = { red: "#ff4057", blue: "#348cff", green: "#20d99a", yellow: "#ffd84a" };
 
-const colors = ["red", "blue", "green", "yellow"];
-
-function makeDeck() {
-  let deck = [];
-
-  colors.forEach(color => {
-    deck.push({ color, value: "0" });
-
-    for (let n = 1; n <= 9; n++) {
-      deck.push({ color, value: String(n) });
-      deck.push({ color, value: String(n) });
-    }
-
-    ["Skip", "Reverse", "+2"].forEach(value => {
-      deck.push({ color, value });
-      deck.push({ color, value });
-    });
-  });
-
-  for (let i = 0; i < 4; i++) {
-    deck.push({ color: "wild", value: "Wild" });
-    deck.push({ color: "wild", value: "+4" });
+function shuffle(cards) {
+  const copy = [...cards];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
   }
-
-  return deck.sort(() => Math.random() - 0.5);
+  return copy;
 }
 
-function startGame() {
+function makeDeck() {
+  const cards = [];
+  COLORS.forEach(color => {
+    cards.push({ color, value: "0", id: color + "-0" });
+    for (let n = 1; n <= 9; n++) {
+      cards.push({ color, value: String(n), id: color + "-" + n + "-a" });
+      cards.push({ color, value: String(n), id: color + "-" + n + "-b" });
+    }
+    ["Skip", "Reverse", "+2"].forEach((value, i) => {
+      cards.push({ color, value, id: color + "-" + value + "-a" + i });
+      cards.push({ color, value, id: color + "-" + value + "-b" + i });
+    });
+  });
+  for (let i = 0; i < 4; i++) {
+    cards.push({ color: "wild", value: "WILD", id: "wild-" + i });
+    cards.push({ color: "wild", value: "+4", id: "plus4-" + i });
+  }
+  return shuffle(cards);
+}
+
+function freshGame() {
   const deck = makeDeck();
   const player = deck.splice(0, 7);
   const cpu = deck.splice(0, 7);
-  const first = deck.shift();
-
+  let top = deck.shift();
+  while (top.color === "wild") {
+    deck.push(top);
+    top = deck.shift();
+  }
   return {
-    deck,
-    player,
-    cpu,
-    top: first,
-    turn: "player",
-    activeColor: first.color,
-    message: "Your turn! Play a card.",
-    over: false
+    deck, player, cpu, top, activeColor: top.color,
+    turn: "player", message: "Your move. Match the colour or number!",
+    winner: null, lastMove: 0
   };
 }
 
-const cardStyle = (color) => ({
-  background: {
-    red: "#e53935",
-    blue: "#1976d2",
-    green: "#2e9d50",
-    yellow: "#e8c522",
-    wild: "linear-gradient(135deg,#e53935 25%,#1976d2 25% 50%,#2e9d50 50% 75%,#e8c522 75%)"
-  }[color],
-  color: color === "yellow" ? "#171717" : "white",
-  border: "3px solid white",
-  borderRadius: 12,
-  width: 65,
-  height: 95,
-  fontSize: 17,
-  fontWeight: 900,
-  cursor: "pointer",
-  boxShadow: "0 4px 10px #0008"
-});
+function Card({ card, back = false, disabled = false, onClick, index = 0 }) {
+  if (back) {
+    return <div className="card-back" style={{ "--i": index }}><span>UNO</span></div>;
+  }
+  return (
+    <button
+      className={`playing-card card-${card.color} ${disabled ? "card-disabled" : "card-ready"}`}
+      onClick={onClick}
+      disabled={disabled}
+      style={{ "--i": index }}
+      aria-label={card.color + " " + card.value}
+    >
+      <span className="card-corner">{card.value}</span>
+      <span className="card-oval">{card.value}</span>
+      <span className="card-corner bottom">{card.value}</span>
+    </button>
+  );
+}
 
 export default function App() {
-  const [game, setGame] = useState(startGame);
+  const [game, setGame] = useState(freshGame);
+  const [toast, setToast] = useState("");
+  const [round, setRound] = useState(1);
 
-  function playable(card, state) {
-    return (
-      card.color === "wild" ||
-      card.color === state.activeColor ||
-      card.value === state.top.value
-    );
-  }
+  const canPlay = card => card.color === "wild" || card.color === game.activeColor || card.value === game.top.value;
 
-  function drawCard(state, who) {
-    if (!state.deck.length) {
-      return state;
+  function drawFromDeck(state, who, amount = 1) {
+    const next = { ...state, deck: [...state.deck], player: [...state.player], cpu: [...state.cpu] };
+    for (let i = 0; i < amount; i++) {
+      if (!next.deck.length) break;
+      next[who].push(next.deck.shift());
     }
-
-    const newDeck = [...state.deck];
-    const card = newDeck.shift();
-
-    return {
-      ...state,
-      deck: newDeck,
-      [who]: [...state[who], card]
-    };
+    return next;
   }
 
-  function playCard(index, who) {
-    setGame(old => {
-      if (old.over || old.turn !== who) return old;
+  function finishIfNeeded(next, who) {
+    if (next[who].length === 0) {
+      next.winner = who;
+      next.message = who === "player" ? "YOU OWN THE ARENA!" : "CPU TAKES THIS ROUND!";
+    }
+    return next;
+  }
 
+  function play(index, who) {
+    setGame(old => {
+      if (old.turn !== who || old.winner) return old;
       const hand = [...old[who]];
       const card = hand[index];
+      if (!card || !(card.color === "wild" || card.color === old.activeColor || card.value === old.top.value)) return old;
 
-      if (!playable(card, old)) return old;
+      const next = { ...old, deck: [...old.deck], player: [...old.player], cpu: [...old.cpu] };
+      next[who] = hand;
+      next[who].splice(index, 1);
+      next.top = card;
+      next.activeColor = card.color === "wild" ? COLORS[Math.floor(Math.random() * 4)] : card.color;
+      next.lastMove = old.lastMove + 1;
 
-      hand.splice(index, 1);
+      if (next[who].length === 0) return finishIfNeeded(next, who);
 
-      const next = {
-        ...old,
-        [who]: hand,
-        top: card,
-        activeColor: card.color === "wild"
-          ? colors[Math.floor(Math.random() * 4)]
-          : card.color
-      };
-
-      if (hand.length === 0) {
-        next.over = true;
-        next.message = who === "player"
-          ? "🏆 YOU WIN! UNO CHAMPION!"
-          : "🤖 CPU WINS! TRY AGAIN!";
-        return next;
-      }
-
-      let nextTurn = who === "player" ? "cpu" : "player";
-
-      if (card.value === "Skip" || card.value === "Reverse") {
-        nextTurn = who;
-      }
-
+      const other = who === "player" ? "cpu" : "player";
       if (card.value === "+2" || card.value === "+4") {
-        const target = nextTurn;
         const amount = card.value === "+2" ? 2 : 4;
-
         for (let i = 0; i < amount; i++) {
-          const drawn = drawCard(next, target);
-          next.deck = drawn.deck;
-          next[target] = drawn[target];
+          if (next.deck.length) next[other].push(next.deck.shift());
         }
-
-        nextTurn = who;
+        next.turn = who;
+        next.message = who === "player" ? "Power move! CPU draws " + amount + "." : "CPU hit you with +" + amount + "!";
+      } else if (card.value === "Skip" || card.value === "Reverse") {
+        next.turn = who;
+        next.message = who === "player" ? "You skipped the CPU. Play again!" : "CPU skipped your turn!";
+      } else {
+        next.turn = other;
+        next.message = who === "player" ? "Card played! CPU is thinking..." : "CPU played a card. Your turn!";
       }
-
-      next.turn = nextTurn;
-      next.message = who === "player"
-        ? "Nice move! CPU's turn."
-        : "CPU played a card! Your turn.";
-
       return next;
     });
   }
 
   function drawPlayer() {
     setGame(old => {
-      if (old.turn !== "player" || old.over) return old;
-
-      const next = drawCard(old, "player");
-      return {
-        ...next,
-        turn: "cpu",
-        message: "You drew a card. CPU's turn."
-      };
+      if (old.turn !== "player" || old.winner || !old.deck.length) return old;
+      const next = drawFromDeck(old, "player");
+      next.turn = "cpu";
+      next.message = "You drew a card. CPU's turn!";
+      return next;
     });
   }
 
   useEffect(() => {
-    if (game.turn !== "cpu" || game.over) return;
-
+    if (game.turn !== "cpu" || game.winner) return;
     const timer = setTimeout(() => {
       setGame(old => {
-        if (old.turn !== "cpu" || old.over) return old;
-
-        const index = old.cpu.findIndex(card => playable(card, old));
-
-        if (index !== -1) {
+        if (old.turn !== "cpu" || old.winner) return old;
+        const index = old.cpu.findIndex(canPlay);
+        if (index >= 0) {
           const hand = [...old.cpu];
           const card = hand.splice(index, 1)[0];
-
-          if (hand.length === 0) {
-            return {
-              ...old,
-              cpu: hand,
-              top: card,
-              over: true,
-              message: "🤖 CPU WINS! TRY AGAIN!"
-            };
-          }
-
-          const next = {
-            ...old,
-            cpu: hand,
-            top: card,
-            activeColor: card.color === "wild"
-              ? colors[Math.floor(Math.random() * 4)]
-              : card.color
-          };
-
-          let nextTurn = "player";
-
-          if (card.value === "Skip" || card.value === "Reverse") {
-            nextTurn = "cpu";
-          }
-
+          const next = { ...old, cpu: hand, deck: [...old.deck], player: [...old.player], top: card, activeColor: card.color === "wild" ? COLORS[Math.floor(Math.random() * 4)] : card.color, lastMove: old.lastMove + 1 };
+          if (!hand.length) return finishIfNeeded(next, "cpu");
           if (card.value === "+2" || card.value === "+4") {
             const amount = card.value === "+2" ? 2 : 4;
-            for (let i = 0; i < amount; i++) {
-              const drawn = drawCard(next, "player");
-              next.deck = drawn.deck;
-              next.player = drawn.player;
-            }
-            nextTurn = "cpu";
+            for (let i = 0; i < amount; i++) if (next.deck.length) next.player.push(next.deck.shift());
+            next.turn = "cpu";
+            next.message = "CPU used +" + amount + ". You have to draw!";
+          } else if (card.value === "Skip" || card.value === "Reverse") {
+            next.turn = "cpu";
+            next.message = "CPU skipped you. It plays again!";
+          } else {
+            next.turn = "player";
+            next.message = "Your turn! Make it count.";
           }
-
-          return {
-            ...next,
-            turn: nextTurn,
-            message: "CPU played " + card.value + ". Your turn!"
-          };
+          return next;
         }
-
-        const next = drawCard(old, "cpu");
-        return {
-          ...next,
-          turn: "player",
-          message: "CPU drew a card. Your turn!"
-        };
+        const next = drawFromDeck(old, "cpu");
+        next.turn = "player";
+        next.message = "CPU drew a card. Your turn!";
+        return next;
       });
-    }, 1100);
-
+    }, 1050);
     return () => clearTimeout(timer);
   }, [game]);
 
+  function newRound() {
+    setRound(r => r + 1);
+    setGame(freshGame());
+    setToast("NEW ROUND — GOOD LUCK!");
+    setTimeout(() => setToast(""), 1700);
+  }
+
+  const isPlayerTurn = game.turn === "player" && !game.winner;
+
   return (
-    <div style={{
-      minHeight: "100vh",
-      background: "radial-gradient(circle,#29204b,#090911)",
-      color: "white",
-      fontFamily: "Arial",
-      textAlign: "center",
-      padding: 15
-    }}>
-      <h1 style={{ color: "#ffd700", fontSize: 29 }}>
-        🃏 LAMBO'S UNO ARENA
-      </h1>
+    <div className="arena-shell">
+      <div className="ambient ambient-one" />
+      <div className="ambient ambient-two" />
+      <header className="topbar">
+        <div className="brand-mark"><span>U</span></div>
+        <div className="brand-copy"><strong>LAMBO'S <b>UNO ARENA</b></strong><small>THE TABLE IS YOURS</small></div>
+        <div className="round-pill">ROUND <strong>{round}</strong></div>
+      </header>
 
-      <p style={{ color: "#aaa" }}>THE ULTIMATE CARD BATTLE</p>
+      <main className="arena-content">
+        <div className="hero-line">
+          <div><span className="eyebrow">LIVE MATCH <i /></span><h1>PLAY <em>TO WIN.</em></h1></div>
+          <div className="score-chip"><span>YOUR HAND</span><strong>{game.player.length}<small> CARDS</small></strong></div>
+        </div>
 
-      <div style={{
-        background: "#191927",
-        padding: 18,
-        borderRadius: 18,
-        maxWidth: 650,
-        margin: "auto"
-      }}>
-        <h2>🤖 CPU OPPONENT</h2>
-        <p>Cards remaining: {game.cpu.length}</p>
-
-        <div style={{ fontSize: 38, margin: 15 }}>🎴 🎴 🎴</div>
-
-        <h3>TABLE</h3>
-
-        <div style={{ display: "flex", justifyContent: "center", gap: 25 }}>
-          <div>
-            <p>TOP CARD</p>
-            <div style={{
-              ...cardStyle(game.top.color),
-              width: 85,
-              height: 120,
-              display: "grid",
-              placeItems: "center",
-              fontSize: 22
-            }}>
-              {game.top.value}
+        <section className="game-table">
+          <div className="table-shine" />
+          <div className="opponent-row">
+            <div className={`avatar-bot ${game.turn === "cpu" ? "thinking" : ""}`}><span>🤖</span><i /></div>
+            <div className="opponent-info"><strong>ARENA BOT</strong><small>{game.turn === "cpu" ? "THINKING..." : "YOUR RIVAL"}</small></div>
+            <div className="opponent-count"><strong>{game.cpu.length}</strong><span>CARDS</span></div>
+            <div className="opponent-cards">
+              {Array.from({ length: Math.min(game.cpu.length, 5) }).map((_, i) => <Card key={i} back index={i} />)}
             </div>
           </div>
 
-          <div>
-            <p>ACTIVE COLOUR</p>
-            <div style={{
-              ...cardStyle(game.activeColor),
-              width: 85,
-              height: 120
-            }} />
+          <div className="center-stage">
+            <div className="deck-stack" onClick={drawPlayer} role="button" tabIndex={0} onKeyDown={e => e.key === "Enter" && drawPlayer()}>
+              <div className="deck-shadow" /><div className="card-back deck-card"><span>UNO</span></div>
+              <small>DRAW PILE</small>
+            </div>
+            <div className="table-center">
+              <div className="turn-label"><span className={game.turn === "player" ? "turn-dot you" : "turn-dot"} />{game.turn === "player" ? "YOUR TURN" : "BOT'S TURN"}</div>
+              <div key={game.lastMove} className="top-card-wrap">
+                <Card card={game.top} />
+              </div>
+              <div className="active-colour"><span style={{ background: COLOR_HEX[game.activeColor] }} /> {game.activeColor.toUpperCase()} ACTIVE</div>
+            </div>
+            <div className="arena-stat"><span>CARDS LEFT</span><strong>{game.deck.length}</strong><small>IN THE DECK</small></div>
           </div>
+
+          <div className="message-bar"><span className="message-spark">✦</span>{game.message}<span className="message-spark">✦</span></div>
+
+          <div className="player-row">
+            <div className="player-tag"><div className="player-avatar">L</div><div><strong>LAMBO BRO</strong><small>{isPlayerTurn ? "YOUR MOVE" : "HOLD TIGHT"}</small></div></div>
+            <div className="player-hand">
+              {game.player.map((card, i) => <Card key={card.id} card={card} index={i} disabled={!isPlayerTurn || !canPlay(card)} onClick={() => play(i, "player")} />)}
+            </div>
+          </div>
+        </section>
+
+        <div className="controls-row">
+          <button className="draw-button" onClick={drawPlayer} disabled={!isPlayerTurn || !game.deck.length}><span>＋</span> DRAW A CARD</button>
+          <div className="rule-hint">MATCH <b>COLOUR</b> OR <b>NUMBER</b> TO PLAY</div>
+          <button className="restart-button" onClick={newRound}>↻ NEW ROUND</button>
         </div>
 
-        <h3 style={{ color: "#ffd700" }}>{game.message}</h3>
-
-        <button
-          onClick={drawPlayer}
-          disabled={game.turn !== "player" || game.over}
-          style={{
-            padding: 13,
-            borderRadius: 10,
-            background: "#7044d7",
-            color: "white",
-            fontWeight: "bold",
-            border: 0,
-            margin: 10
-          }}>
-          + DRAW CARD
-        </button>
-
-        <p>YOUR HAND ({game.player.length} cards)</p>
-
-        <div style={{
-          display: "flex",
-          flexWrap: "wrap",
-          justifyContent: "center",
-          gap: 8
-        }}>
-          {game.player.map((card, i) => (
-            <button
-              key={i}
-              onClick={() => playCard(i, "player")}
-              disabled={game.turn !== "player" || game.over || !playable(card, game)}
-              style={{
-                ...cardStyle(card.color),
-                opacity: playable(card, game) ? 1 : 0.4,
-                transform: "none"
-              }}>
-              {card.value}
-            </button>
-          ))}
-        </div>
-
-        <button
-          onClick={() => setGame(startGame())}
-          style={{
-            background: "#d52c48",
-            color: "white",
-            border: 0,
-            borderRadius: 12,
-            padding: 15,
-            margin: 25,
-            fontWeight: "bold",
-            fontSize: 17
-          }}>
-          🔄 NEW GAME
-        </button>
-      </div>
-
-      <p style={{ color: "#888", fontSize: 12 }}>
-        LAMBO BRO • UNO ARENA
-      </p>
+        {game.winner && <div className="result-overlay"><div className="result-card"><div className="trophy">🏆</div><span>ROUND COMPLETE</span><h2>{game.winner === "player" ? "ARENA CHAMPION!" : "BOT WINS THIS TIME"}</h2><p>{game.winner === "player" ? "That was a clean victory, Lambo Bro." : "Run it back. The arena is waiting."}</p><button onClick={newRound}>PLAY AGAIN <b>→</b></button></div></div>}
+        {toast && <div className="toast">{toast}</div>}
+      </main>
+      <footer className="footer-line"><span>LB</span> BUILT FOR THE BOLD <i /> LAMBO BRO © 2026</footer>
     </div>
   );
 }
