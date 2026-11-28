@@ -26,7 +26,7 @@ function loadingSound(){
     filter.frequency.exponentialRampToValueAtTime(1900,now+duration);
     filter.Q.value=.45;
     gain.gain.setValueAtTime(.001,now);
-    gain.gain.linearRampToValueAtTime(.045,now+1.9);
+    gain.gain.linearRampToValueAtTime(.022,now+1.9);
     gain.gain.exponentialRampToValueAtTime(.001,now+duration);
     source.buffer=buffer;
     source.connect(filter);filter.connect(gain);gain.connect(arenaAudio.destination);
@@ -54,10 +54,10 @@ function sfx(type="card"){
       const filter=arenaAudio.createBiquadFilter();
       const gain=arenaAudio.createGain();
       filter.type="bandpass";
-      filter.frequency.setValueAtTime(type==="deal"?3000:2200,now);
-      filter.Q.value=.4;
+      filter.frequency.setValueAtTime(type==="deal"?1900:1450,now);
+      filter.Q.value=.28;
       gain.gain.setValueAtTime(.0001,now);
-      gain.gain.linearRampToValueAtTime(type==="deal"?.045:.075,now+duration*.22);
+      gain.gain.linearRampToValueAtTime(type==="deal"?.018:.028,now+duration*.35);
       gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
       source.buffer=buffer;source.connect(filter);filter.connect(gain);gain.connect(arenaAudio.destination);
       source.start(now);source.stop(now+duration);
