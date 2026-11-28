@@ -95,3 +95,20 @@ button{font:inherit}
 .draw-flight-card.draw-active{animation:drawToHand .72s cubic-bezier(.2,.8,.2,1) both}
 @keyframes drawToHand{0%{opacity:0;left:14%;top:52%;transform:translate(0,0) rotate(-12deg) scale(.75)}12%{opacity:1}75%{opacity:1}100%{opacity:0;left:50%;top:calc(100% - 88px);transform:translate(-50%,0) rotate(16deg) scale(.82)}}
 @media(max-width:650px){.loading-mini-pack{right:7%;bottom:10%;width:53px;height:74px}.loading-mini-pack b{font-size:21px}.deal-full-stack{width:92px;height:128px}.draw-flight-card{left:10%;top:52%;width:34px;height:49px}@keyframes drawToHand{0%{opacity:0;left:10%;top:52%;transform:translate(0,0) rotate(-12deg) scale(.75)}12%{opacity:1}75%{opacity:1}100%{opacity:0;left:50%;top:calc(100% - 75px);transform:translate(-50%,0) rotate(16deg) scale(.8)}}}
+
+/* HAND PEEK + WHOLE-NUMBER COLOUR STRATEGY IN WILD PICKER */
+.color-picker-card{max-height:90vh;overflow-y:auto}
+.peek-title{margin:17px 0 8px;color:#ffdf78;font-size:8px;font-weight:900;letter-spacing:2px}
+.peek-hand{display:flex;justify-content:center;gap:5px;flex-wrap:wrap;padding:7px 5px 12px;background:#080a1c66;border:1px solid #ffffff16;border-radius:12px}
+.peek-card{width:31px;height:45px;border:1.5px solid #fff;border-radius:5px;display:grid;place-items:center;box-shadow:0 3px 8px #0007;transform:rotate(var(--peek-tilt,0deg))}
+.peek-card b{font-family:'Barlow Condensed';font-size:15px;color:white;text-shadow:0 1px 3px #0008}
+.peek-red{background:linear-gradient(145deg,#ff6378,#bd173b)}.peek-blue{background:linear-gradient(145deg,#56b7ff,#1455d4)}.peek-green{background:linear-gradient(145deg,#57edb1,#07805f)}.peek-yellow{background:linear-gradient(145deg,#ffe978,#dfa600)}.peek-wild{background:linear-gradient(135deg,#e94b5e 0 25%,#347ce8 25% 50%,#23bd8a 50% 75%,#e6b92c 75%)}
+.colour-advice{margin-top:11px;padding:11px 12px;border:1px solid #ffcf4b38;border-radius:12px;background:#ffcf4b0c;text-align:left}
+.colour-percent-title{font-size:8px;letter-spacing:1.5px;color:#ffdc70;font-weight:900}.colour-percent-title small{font-size:7px;color:#999bb8;letter-spacing:.6px}
+.colour-percent-row{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:9px}
+.colour-percent{display:flex;align-items:center;gap:4px;min-width:0;font-size:8px;text-transform:uppercase;color:#c9cbe0}
+.colour-percent strong{margin-left:auto;color:#fff;font-size:10px;font-variant-numeric:tabular-nums}
+.percent-dot{width:7px;height:7px;flex:none;border-radius:50%}.percent-dot.red{background:#ff4057}.percent-dot.blue{background:#348cff}.percent-dot.green{background:#20d99a}.percent-dot.yellow{background:#ffd84a}
+.colour-advice p{margin:9px 0 0!important;font-size:10px!important;line-height:1.45;color:#d8d8e8!important}.colour-advice p b{color:#ffdf70}
+.peek-divider{margin-top:17px;color:#9b9db8;font-size:8px;font-weight:900;letter-spacing:1.6px}
+@media(max-width:650px){.color-picker-card{padding:22px 15px;max-height:88vh}.peek-card{width:27px;height:40px}.peek-card b{font-size:13px}.colour-percent-row{gap:3px}.colour-percent{font-size:7px;gap:3px}.colour-percent strong{font-size:9px}}
