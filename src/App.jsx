@@ -10,7 +10,7 @@ function loadingSound(){
     arenaAudio=arenaAudio||new AudioCtx();
     if(arenaAudio.state==="suspended")arenaAudio.resume();
     const now=arenaAudio.currentTime;
-    const duration=1.7;
+    const duration=3.4;
     const length=Math.floor(arenaAudio.sampleRate*duration);
     const buffer=arenaAudio.createBuffer(1,length,arenaAudio.sampleRate);
     const data=buffer.getChannelData(0);
@@ -22,11 +22,11 @@ function loadingSound(){
     const filter=arenaAudio.createBiquadFilter();
     const gain=arenaAudio.createGain();
     filter.type="lowpass";
-    filter.frequency.setValueAtTime(380,now);
-    filter.frequency.exponentialRampToValueAtTime(720,now+duration);
+    filter.frequency.setValueAtTime(320,now);
+    filter.frequency.exponentialRampToValueAtTime(620,now+duration);
     filter.Q.value=.5;
     gain.gain.setValueAtTime(.0001,now);
-    gain.gain.linearRampToValueAtTime(.055,now+.35);
+    gain.gain.linearRampToValueAtTime(.065,now+.75);
     gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
     source.buffer=buffer;
     source.connect(filter);filter.connect(gain);gain.connect(arenaAudio.destination);
@@ -41,14 +41,14 @@ function sfx(type="card"){
     if(arenaAudio.state==="suspended")arenaAudio.resume();
     const now=arenaAudio.currentTime;
     if(type==="shuffle"||type==="card"||type==="draw"||type==="deal"){
-      const duration=type==="shuffle"?1.15:(type==="deal"?.14:.28);
+      const duration=type==="shuffle"?2.8:(type==="deal"?.42:.48);
       const length=Math.floor(arenaAudio.sampleRate*duration);
       const buffer=arenaAudio.createBuffer(1,length,arenaAudio.sampleRate);
       const data=buffer.getChannelData(0);
       for(let i=0;i<length;i++){
         const t=i/length;
         const envelope=type==="shuffle"
-          ? Math.max(0,Math.sin(Math.PI*t*3))*Math.pow(1-t,.3)
+          ? Math.max(0,Math.sin(Math.PI*t*2.5))*Math.pow(1-t,.25)
           : Math.sin(Math.PI*t)*Math.pow(1-t,.55);
         data[i]=(Math.random()*2-1)*envelope;
       }
@@ -56,10 +56,10 @@ function sfx(type="card"){
       const filter=arenaAudio.createBiquadFilter();
       const gain=arenaAudio.createGain();
       filter.type="lowpass";
-      filter.frequency.setValueAtTime(type==="shuffle"?850:(type==="deal"?1500:1250),now);
+      filter.frequency.setValueAtTime(type==="shuffle"?700:(type==="deal"?1200:1050),now);
       filter.Q.value=.35;
       gain.gain.setValueAtTime(.0001,now);
-      gain.gain.linearRampToValueAtTime(type==="shuffle"?.045:(type==="deal"?.018:.026),now+duration*.22);
+      gain.gain.linearRampToValueAtTime(type==="shuffle"?.055:(type==="deal"?.022:.03),now+duration*.22);
       gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
       source.buffer=buffer;source.connect(filter);filter.connect(gain);gain.connect(arenaAudio.destination);
       source.start(now);source.stop(now+duration);
