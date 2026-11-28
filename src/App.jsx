@@ -3,6 +3,29 @@ import "./style.css";
 const C=["red","blue","green","yellow"], HEX={red:"#ff4057",blue:"#348cff",green:"#20d99a",yellow:"#ffd84a"};
 const TIPS=["Save Wild cards for tricky moments.","Watch the active colour before every move.","A +4 can turn the whole match around.","Empty your hand before the bot does.","Keep an eye on the bot's remaining cards."];
 let arenaAudio;
+function loadingSound(){
+  try{
+    const AudioCtx=window.AudioContext||window.webkitAudioContext;
+    if(!AudioCtx)return;
+    arenaAudio=arenaAudio||new AudioCtx();
+    if(arenaAudio.state==="suspended")arenaAudio.resume();
+    const now=arenaAudio.currentTime;
+    const osc=arenaAudio.createOscillator();
+    const filter=arenaAudio.createBiquadFilter();
+    const gain=arenaAudio.createGain();
+    osc.type="sawtooth";
+    osc.frequency.setValueAtTime(150,now);
+    osc.frequency.exponentialRampToValueAtTime(950,now+2.9);
+    filter.type="lowpass";
+    filter.frequency.setValueAtTime(350,now);
+    filter.frequency.exponentialRampToValueAtTime(2600,now+2.9);
+    gain.gain.setValueAtTime(.001,now);
+    gain.gain.exponentialRampToValueAtTime(.055,now+2.5);
+    gain.gain.exponentialRampToValueAtTime(.001,now+3.15);
+    osc.connect(filter);filter.connect(gain);gain.connect(arenaAudio.destination);
+    osc.start(now);osc.stop(now+3.2);
+  }catch(e){}
+}
 function sfx(type="card"){
   try{
     const AudioCtx=window.AudioContext||window.webkitAudioContext;
@@ -59,7 +82,7 @@ function finish(x,who){if(!x[who].length){x.winner=who;x.message=who==="player"?
 function play(index,who,color){if(who==="player"&&game[who][index]&&game[who][index].color==="wild"&&!color){setPending(index);return;}const chosen=game[who][index];if(chosen&&(chosen.color==="wild"||chosen.color===game.activeColor||chosen.value===game.top.value))sfx("card");setGame(old=>{if(old.turn!==who||old.winner)return old;let hand=[...old[who]],card=hand[index];if(!card||!(card.color==="wild"||card.color===old.activeColor||card.value===old.top.value))return old;let x={...old,deck:[...old.deck],player:[...old.player],cpu:[...old.cpu]};x[who]=hand;hand.splice(index,1);x.top=card;x.activeColor=card.color==="wild"?(color||C[Math.floor(Math.random()*4)]):card.color;x.lastMove++;if(!hand.length)return finish(x,who);let other=who==="player"?"cpu":"player";if(card.value==="+2"||card.value==="+4"){let n=card.value==="+2"?2:4;for(let i=0;i<n&&x.deck.length;i++)x[other].push(x.deck.shift());x.turn=who;x.message=who==="player"?"Power move! CPU draws "+n+".":"CPU hit you with +"+n+"!";}else if(card.value==="Skip"||card.value==="Reverse"){x.turn=who;x.message=who==="player"?"You skipped the CPU!":"CPU skipped your turn!";}else{x.turn=other;x.message=who==="player"?"Card played! CPU is thinking...":"CPU played a card. Your turn!";}return x;});if(who==="player")setPending(null);}
 function drawPlayer(){if(drawAnimating||game.turn!=="player"||game.winner||!game.deck.length)return;sfx("draw");setDrawAnimating(true);setTimeout(()=>{setGame(old=>{if(old.turn!=="player"||old.winner)return old;let x=draw(old,"player");x.turn="cpu";x.message="You drew a card. CPU's turn!";return x;});setDrawAnimating(false);},620);}
 useEffect(()=>{if(screen!=="game"||game.turn!=="cpu"||game.winner)return;let t=setTimeout(()=>setGame(old=>{if(old.turn!=="cpu"||old.winner)return old;let i=old.cpu.findIndex(card=>card.color==="wild"||card.color===old.activeColor||card.value===old.top.value);if(i<0){sfx("draw");let x=draw(old,"cpu");x.turn="player";x.message="CPU drew a card. Your turn!";return x;}sfx("card");let hand=[...old.cpu],card=hand.splice(i,1)[0],x={...old,deck:[...old.deck],player:[...old.player],cpu:hand,top:card,activeColor:card.color==="wild"?C[Math.floor(Math.random()*4)]:card.color,lastMove:old.lastMove+1};if(!hand.length)return finish(x,"cpu");if(card.value==="+2"||card.value==="+4"){let n=card.value==="+2"?2:4;for(let j=0;j<n&&x.deck.length;j++)x.player.push(x.deck.shift());x.turn="cpu";x.message="CPU used +"+n+". Draw cards!";}else if(card.value==="Skip"||card.value==="Reverse"){x.turn="cpu";x.message="CPU skipped you. It plays again!";}else{x.turn="player";x.message="Your turn! Make it count.";}return x;}),1000);return()=>clearTimeout(t);},[game,screen]);
-function start(){sfx("shuffle");for(let i=0;i<14;i++)setTimeout(()=>sfx("deal"),5750+i*330);setTimeout(()=>sfx("shuffle"),5050);setGame(fresh());setPending(null);setPanel("");setProgress(0);setLaunchGame(true);setScreen("loading");}
+function start(){loadingSound();for(let i=0;i<14;i++)setTimeout(()=>sfx("deal"),5750+i*330);setTimeout(()=>sfx("shuffle"),5050);setGame(fresh());setPending(null);setPanel("");setProgress(0);setLaunchGame(true);setScreen("loading");}
 function choose(c){let i=pending;setPending(null);play(i,"player",c);}
 if(screen==="loading")return <div className="loading-screen"><div className="loading-orbit orbit-a"/><div className="loading-orbit orbit-b"/><div className="loading-logo"><b className="logo-card red">7</b><b className="logo-card blue">U</b><b className="logo-card yellow">N</b><b className="logo-card green">O</b></div><h1 className="loading-title">LAMBO'S <b>UNO ARENA</b></h1><p className="loading-subtitle">SHUFFLING THE DECK • PREPARING THE ARENA</p><div className="loading-track"><div style={{width:progress+"%"}}/></div><strong className="loading-percent">{progress}%</strong><div className="loading-tip"><b>✦ PRO TIP</b><p key={tip}>{TIPS[tip]}</p></div><span className="floating-card fc-one">+4</span><span className="floating-card fc-two">UNO</span><span className="floating-card fc-three">9</span><div className="loading-mini-pack"><b>UNO</b><small>LAMBO'S ARENA</small></div></div>;
 if(screen==="dealing")return <div className="dealing-screen"><div className="deal-aura"/><div className="deal-kicker">LAMBO'S UNO ARENA PRESENTS</div><div className="deal-pack"><span className="pack-glint">✦</span><small>THE OFFICIAL</small><strong>LAMBO'S</strong><b>UNO ARENA</b><i>✦ 108 CARDS ✦</i></div><div className="deal-full-stack">{Array.from({length:14},(_,i)=><span key={i} style={{"--stack-index":i}}/>)}</div><div className="deal-shuffle"><span/><span/><span/><span/><span/></div><div className="deal-recipient deal-bot-label">🤖 ARENA BOT</div><div className="deal-recipient deal-you-label">LAMBO BRO</div><div className="deal-flight">{Array.from({length:14},(_,i)=><i key={i} style={{"--deal-index":i,"--deal-x":((Math.floor(i/2)-3)*30)+"px","--deal-y":(i%2===0? "-235px":"235px"),"--deal-angle":((Math.floor(i/2)-3)*5)+"deg"}}>{i%4===0?"+4":i%4===1?"7":i%4===2?"UNO":"2"}</i>)}</div><h2>SHUFFLING & DEALING</h2><p>ONE CARD TO YOU. ONE CARD TO THE BOT. REPEAT!</p><div className="deal-progress"><span/></div></div>;
