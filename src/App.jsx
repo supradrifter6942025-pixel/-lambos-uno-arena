@@ -10,13 +10,34 @@ function sfx(type="card"){
     arenaAudio=arenaAudio||new AudioCtx();
     if(arenaAudio.state==="suspended")arenaAudio.resume();
     const now=arenaAudio.currentTime;
-    const patterns={card:[[520,.07],[760,.08]],draw:[[390,.1],[590,.12]],deal:[[680,.045]],shuffle:[[240,.08],[330,.08],[420,.08],[560,.12]]};
-    (patterns[type]||patterns.card).forEach(([hz,d],i)=>{
+    if(type==="card"||type==="draw"||type==="deal"){
+      const duration=type==="deal"?.075:.19;
+      const length=Math.floor(arenaAudio.sampleRate*duration);
+      const buffer=arenaAudio.createBuffer(1,length,arenaAudio.sampleRate);
+      const data=buffer.getChannelData(0);
+      for(let i=0;i<length;i++){
+        const fade=Math.pow(1-i/length,1.7);
+        data[i]=(Math.random()*2-1)*fade;
+      }
+      const source=arenaAudio.createBufferSource();
+      const filter=arenaAudio.createBiquadFilter();
+      const gain=arenaAudio.createGain();
+      filter.type="bandpass";
+      filter.frequency.setValueAtTime(type==="deal"?2400:1650,now);
+      filter.Q.value=.65;
+      gain.gain.setValueAtTime(type==="deal"?.13:.22,now);
+      gain.gain.exponentialRampToValueAtTime(.001,now+duration);
+      source.buffer=buffer;source.connect(filter);filter.connect(gain);gain.connect(arenaAudio.destination);
+      source.start(now);source.stop(now+duration);
+      return;
+    }
+    const patterns={shuffle:[[240,.08],[330,.08],[420,.08],[560,.12]]};
+    (patterns[type]||patterns.shuffle).forEach(([hz,d],i)=>{
       const osc=arenaAudio.createOscillator(),gain=arenaAudio.createGain();
-      osc.type=type==="shuffle"?"triangle":"sine";
+      osc.type="triangle";
       osc.frequency.setValueAtTime(hz,now+i*.085);
       gain.gain.setValueAtTime(.0001,now+i*.085);
-      gain.gain.exponentialRampToValueAtTime(.12,now+i*.085+.012);
+      gain.gain.exponentialRampToValueAtTime(.1,now+i*.085+.012);
       gain.gain.exponentialRampToValueAtTime(.0001,now+i*.085+d);
       osc.connect(gain);gain.connect(arenaAudio.destination);
       osc.start(now+i*.085);osc.stop(now+i*.085+d+.02);
