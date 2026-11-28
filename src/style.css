@@ -92,6 +92,6 @@ button{font:inherit}
 .deal-progress span{animation-duration:7.2s}
 .draw-flight-card{position:absolute;z-index:15;left:14%;top:52%;width:42px;height:61px;border:2px solid white;border-radius:8px;background:repeating-linear-gradient(135deg,#7048df 0 6px,#30166e 6px 12px);box-shadow:0 7px 22px #000b;display:grid;place-items:center;opacity:0;pointer-events:none}
 .draw-flight-card span{font-family:'Barlow Condensed';font-size:15px;font-weight:900;color:#ffdf57;background:#24124e;border:1px solid #ffdf57;border-radius:50%;padding:4px 3px;transform:rotate(-20deg)}
-.draw-flight-card.draw-active{animation:drawToHand .62s cubic-bezier(.2,.8,.2,1) both}
-@keyframes drawToHand{0%{opacity:0;transform:translate(0,0) rotate(-12deg) scale(.75)}12%{opacity:1}75%{opacity:1}100%{opacity:0;transform:translate(175%,390%) rotate(16deg) scale(.82)}}
-@media(max-width:650px){.loading-mini-pack{right:7%;bottom:10%;width:53px;height:74px}.loading-mini-pack b{font-size:21px}.deal-full-stack{width:92px;height:128px}.draw-flight-card{left:10%;top:52%;width:34px;height:49px}@keyframes drawToHand{100%{opacity:0;transform:translate(220%,370%) rotate(16deg) scale(.8)}}}
+.draw-flight-card.draw-active{animation:drawToHand .72s cubic-bezier(.2,.8,.2,1) both}
+@keyframes drawToHand{0%{opacity:0;left:14%;top:52%;transform:translate(0,0) rotate(-12deg) scale(.75)}12%{opacity:1}75%{opacity:1}100%{opacity:0;left:50%;top:calc(100% - 88px);transform:translate(-50%,0) rotate(16deg) scale(.82)}}
+@media(max-width:650px){.loading-mini-pack{right:7%;bottom:10%;width:53px;height:74px}.loading-mini-pack b{font-size:21px}.deal-full-stack{width:92px;height:128px}.draw-flight-card{left:10%;top:52%;width:34px;height:49px}@keyframes drawToHand{0%{opacity:0;left:10%;top:52%;transform:translate(0,0) rotate(-12deg) scale(.75)}12%{opacity:1}75%{opacity:1}100%{opacity:0;left:50%;top:calc(100% - 75px);transform:translate(-50%,0) rotate(16deg) scale(.8)}}}
