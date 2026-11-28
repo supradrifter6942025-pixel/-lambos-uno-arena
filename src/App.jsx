@@ -10,24 +10,24 @@ function loadingSound(){
     arenaAudio=arenaAudio||new AudioCtx();
     if(arenaAudio.state==="suspended")arenaAudio.resume();
     const now=arenaAudio.currentTime;
-    const duration=2.8;
+    const duration=1.7;
     const length=Math.floor(arenaAudio.sampleRate*duration);
     const buffer=arenaAudio.createBuffer(1,length,arenaAudio.sampleRate);
     const data=buffer.getChannelData(0);
     for(let i=0;i<length;i++){
-      const fade=Math.sin(Math.PI*i/length);
-      data[i]=(Math.random()*2-1)*fade;
+      const t=i/length;
+      data[i]=(Math.random()*2-1)*Math.sin(Math.PI*t)*Math.pow(1-t,.35);
     }
     const source=arenaAudio.createBufferSource();
     const filter=arenaAudio.createBiquadFilter();
     const gain=arenaAudio.createGain();
-    filter.type="bandpass";
-    filter.frequency.setValueAtTime(650,now);
-    filter.frequency.exponentialRampToValueAtTime(1900,now+duration);
-    filter.Q.value=.45;
-    gain.gain.setValueAtTime(.001,now);
-    gain.gain.linearRampToValueAtTime(.022,now+1.9);
-    gain.gain.exponentialRampToValueAtTime(.001,now+duration);
+    filter.type="lowpass";
+    filter.frequency.setValueAtTime(380,now);
+    filter.frequency.exponentialRampToValueAtTime(720,now+duration);
+    filter.Q.value=.5;
+    gain.gain.setValueAtTime(.0001,now);
+    gain.gain.linearRampToValueAtTime(.055,now+.35);
+    gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
     source.buffer=buffer;
     source.connect(filter);filter.connect(gain);gain.connect(arenaAudio.destination);
     source.start(now);source.stop(now+duration);
@@ -40,40 +40,31 @@ function sfx(type="card"){
     arenaAudio=arenaAudio||new AudioCtx();
     if(arenaAudio.state==="suspended")arenaAudio.resume();
     const now=arenaAudio.currentTime;
-    if(type==="card"||type==="draw"||type==="deal"){
-      const duration=type==="deal"?.14:.28;
+    if(type==="shuffle"||type==="card"||type==="draw"||type==="deal"){
+      const duration=type==="shuffle"?1.15:(type==="deal"?.14:.28);
       const length=Math.floor(arenaAudio.sampleRate*duration);
       const buffer=arenaAudio.createBuffer(1,length,arenaAudio.sampleRate);
       const data=buffer.getChannelData(0);
       for(let i=0;i<length;i++){
         const t=i/length;
-        const fade=Math.sin(Math.PI*t)*Math.pow(1-t,.55);
-        data[i]=(Math.random()*2-1)*fade;
+        const envelope=type==="shuffle"
+          ? Math.max(0,Math.sin(Math.PI*t*3))*Math.pow(1-t,.3)
+          : Math.sin(Math.PI*t)*Math.pow(1-t,.55);
+        data[i]=(Math.random()*2-1)*envelope;
       }
       const source=arenaAudio.createBufferSource();
       const filter=arenaAudio.createBiquadFilter();
       const gain=arenaAudio.createGain();
-      filter.type="bandpass";
-      filter.frequency.setValueAtTime(type==="deal"?1900:1450,now);
-      filter.Q.value=.28;
+      filter.type="lowpass";
+      filter.frequency.setValueAtTime(type==="shuffle"?850:(type==="deal"?1500:1250),now);
+      filter.Q.value=.35;
       gain.gain.setValueAtTime(.0001,now);
-      gain.gain.linearRampToValueAtTime(type==="deal"?.018:.028,now+duration*.35);
+      gain.gain.linearRampToValueAtTime(type==="shuffle"?.045:(type==="deal"?.018:.026),now+duration*.22);
       gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
       source.buffer=buffer;source.connect(filter);filter.connect(gain);gain.connect(arenaAudio.destination);
       source.start(now);source.stop(now+duration);
       return;
     }
-    const patterns={shuffle:[[240,.08],[330,.08],[420,.08],[560,.12]]};
-    (patterns[type]||patterns.shuffle).forEach(([hz,d],i)=>{
-      const osc=arenaAudio.createOscillator(),gain=arenaAudio.createGain();
-      osc.type="triangle";
-      osc.frequency.setValueAtTime(hz,now+i*.085);
-      gain.gain.setValueAtTime(.0001,now+i*.085);
-      gain.gain.exponentialRampToValueAtTime(.1,now+i*.085+.012);
-      gain.gain.exponentialRampToValueAtTime(.0001,now+i*.085+d);
-      osc.connect(gain);gain.connect(arenaAudio.destination);
-      osc.start(now+i*.085);osc.stop(now+i*.085+d+.02);
-    });
   }catch(e){}
 }
 
