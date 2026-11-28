@@ -58,3 +58,24 @@ button{font:inherit}
 /* PEACOCK-FAN CARD HAND */
 .player-tag{position:relative}.hand-style-toggle{margin-left:auto;border:1px solid #ffffff2b;background:#ffffff0c;color:#e2defb;border-radius:20px;padding:7px 10px;font-size:8px;letter-spacing:1px;font-weight:800;cursor:pointer;white-space:nowrap}.hand-style-toggle:hover{background:#ffffff20;transform:translateY(-2px)}.player-hand.hand-fan{justify-content:center;align-items:flex-end;gap:0;overflow-x:auto;overflow-y:visible;padding:14px 8px 20px;min-height:135px}.player-hand.hand-fan .playing-card{margin-left:clamp(-16px,-2vw,-7px);transform:rotate(var(--fan-angle)) translateY(var(--fan-lift));transform-origin:bottom center}.player-hand.hand-fan .playing-card:first-child{margin-left:0}.player-hand.hand-fan .playing-card:hover{transform:translateY(-17px) rotate(0deg) scale(1.12);z-index:8}.player-hand.hand-line{gap:7px;justify-content:center}.player-hand.hand-line .playing-card{margin-left:0;transform:none}.player-hand.hand-line .playing-card:hover{transform:translateY(-14px) scale(1.08);z-index:4}
 @media(max-width:650px){.deal-pack{width:155px;height:215px}.deal-pack b{font-size:38px}.deal-flight i{width:27px;height:40px;font-size:15px}.player-hand.hand-fan{justify-content:flex-start;min-height:118px;padding-left:10px;padding-right:10px}.player-hand.hand-fan .playing-card{width:clamp(40px,10vw,49px);height:clamp(61px,14vw,73px);min-width:clamp(40px,10vw,49px);margin-left:-10px}.player-hand.hand-fan .playing-card:first-child{margin-left:0}.hand-style-toggle{font-size:7px;padding:7px 8px}}
+
+/* TRUE PACK-TO-HANDS DEALING SEQUENCE */
+.deal-pack{animation:packReveal 1s cubic-bezier(.2,1.2,.3,1) both,packVanish .45s ease-in 1.35s forwards}
+.deal-shuffle{z-index:4;top:-145px}
+.deal-shuffle span{animation:shuffleBurst .55s ease-in-out 1.65s 2 alternate both}
+.deal-shuffle span:nth-child(2){animation-delay:1.72s}
+.deal-shuffle span:nth-child(3){animation-delay:1.79s}
+.deal-shuffle span:nth-child(4){animation-delay:1.86s}
+.deal-shuffle span:nth-child(5){animation-delay:1.93s}
+.deal-flight i{animation:dealAlternating 0.62s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(2.55s + var(--deal-index)*.28s)}
+.deal-recipient{position:absolute;left:50%;z-index:2;transform:translateX(-50%);font-size:9px;letter-spacing:2px;font-weight:900;color:#ffdc70;text-shadow:0 2px 12px #000}
+.deal-bot-label{top:8%}.deal-you-label{bottom:8%}
+@keyframes packVanish{to{opacity:0;transform:scale(.35) rotate(18deg);filter:blur(8px)}}
+@keyframes shuffleBurst{0%{transform:translateX(0) rotate(0) scale(1)}50%{transform:translateX(30px) rotate(20deg) scale(1.08);filter:brightness(1.8)}100%{transform:translateX(-30px) rotate(-20deg) scale(.92)}}
+@keyframes dealAlternating{
+  0%{opacity:0;transform:translate(-50%,-50%) rotate(0) scale(.35)}
+  12%{opacity:1}
+  78%{opacity:1}
+  100%{opacity:0;transform:translate(calc(-50% + var(--deal-x)),calc(-50% + var(--deal-y))) rotate(var(--deal-angle)) scale(.78)}
+}
+@media(max-width:650px){.deal-bot-label{top:7%}.deal-you-label{bottom:7%}.deal-flight i{animation-delay:calc(2.55s + var(--deal-index)*.28s)}}
