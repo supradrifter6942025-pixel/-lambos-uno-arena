@@ -41,22 +41,24 @@ function sfx(type="card"){
     if(arenaAudio.state==="suspended")arenaAudio.resume();
     const now=arenaAudio.currentTime;
     if(type==="card"||type==="draw"||type==="deal"){
-      const duration=type==="deal"?.075:.19;
+      const duration=type==="deal"?.14:.28;
       const length=Math.floor(arenaAudio.sampleRate*duration);
       const buffer=arenaAudio.createBuffer(1,length,arenaAudio.sampleRate);
       const data=buffer.getChannelData(0);
       for(let i=0;i<length;i++){
-        const fade=Math.pow(1-i/length,1.7);
+        const t=i/length;
+        const fade=Math.sin(Math.PI*t)*Math.pow(1-t,.55);
         data[i]=(Math.random()*2-1)*fade;
       }
       const source=arenaAudio.createBufferSource();
       const filter=arenaAudio.createBiquadFilter();
       const gain=arenaAudio.createGain();
       filter.type="bandpass";
-      filter.frequency.setValueAtTime(type==="deal"?2400:1650,now);
-      filter.Q.value=.65;
-      gain.gain.setValueAtTime(type==="deal"?.13:.22,now);
-      gain.gain.exponentialRampToValueAtTime(.001,now+duration);
+      filter.frequency.setValueAtTime(type==="deal"?3000:2200,now);
+      filter.Q.value=.4;
+      gain.gain.setValueAtTime(.0001,now);
+      gain.gain.linearRampToValueAtTime(type==="deal"?.045:.075,now+duration*.22);
+      gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
       source.buffer=buffer;source.connect(filter);filter.connect(gain);gain.connect(arenaAudio.destination);
       source.start(now);source.stop(now+duration);
       return;
