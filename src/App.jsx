@@ -10,20 +10,27 @@ function loadingSound(){
     arenaAudio=arenaAudio||new AudioCtx();
     if(arenaAudio.state==="suspended")arenaAudio.resume();
     const now=arenaAudio.currentTime;
-    const osc=arenaAudio.createOscillator();
+    const duration=2.8;
+    const length=Math.floor(arenaAudio.sampleRate*duration);
+    const buffer=arenaAudio.createBuffer(1,length,arenaAudio.sampleRate);
+    const data=buffer.getChannelData(0);
+    for(let i=0;i<length;i++){
+      const fade=Math.sin(Math.PI*i/length);
+      data[i]=(Math.random()*2-1)*fade;
+    }
+    const source=arenaAudio.createBufferSource();
     const filter=arenaAudio.createBiquadFilter();
     const gain=arenaAudio.createGain();
-    osc.type="sawtooth";
-    osc.frequency.setValueAtTime(150,now);
-    osc.frequency.exponentialRampToValueAtTime(950,now+2.9);
-    filter.type="lowpass";
-    filter.frequency.setValueAtTime(350,now);
-    filter.frequency.exponentialRampToValueAtTime(2600,now+2.9);
+    filter.type="bandpass";
+    filter.frequency.setValueAtTime(650,now);
+    filter.frequency.exponentialRampToValueAtTime(1900,now+duration);
+    filter.Q.value=.45;
     gain.gain.setValueAtTime(.001,now);
-    gain.gain.exponentialRampToValueAtTime(.055,now+2.5);
-    gain.gain.exponentialRampToValueAtTime(.001,now+3.15);
-    osc.connect(filter);filter.connect(gain);gain.connect(arenaAudio.destination);
-    osc.start(now);osc.stop(now+3.2);
+    gain.gain.linearRampToValueAtTime(.045,now+1.9);
+    gain.gain.exponentialRampToValueAtTime(.001,now+duration);
+    source.buffer=buffer;
+    source.connect(filter);filter.connect(gain);gain.connect(arenaAudio.destination);
+    source.start(now);source.stop(now+duration);
   }catch(e){}
 }
 function sfx(type="card"){
