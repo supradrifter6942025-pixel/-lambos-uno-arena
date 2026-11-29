@@ -58,7 +58,7 @@ function startupSound(){
     filter.frequency.setValueAtTime(180,now);
     filter.frequency.exponentialRampToValueAtTime(520,now+.9);
     gain.gain.setValueAtTime(.0001,now);
-    gain.gain.linearRampToValueAtTime(.12,now+.28);
+    gain.gain.linearRampToValueAtTime(5.0,now+.28);
     gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
     source.buffer=buffer;source.connect(filter);filter.connect(gain);gain.connect(arenaAudio.destination);
     source.start(now);source.stop(now+duration);
@@ -87,7 +87,7 @@ function sfx(type="card"){
       filter.frequency.setValueAtTime(240,now);
       filter.frequency.exponentialRampToValueAtTime(900,now+.85);
       gain.gain.setValueAtTime(.0001,now);
-      gain.gain.linearRampToValueAtTime(.09,now+.22);
+      gain.gain.linearRampToValueAtTime(5.0,now+.22);
       gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
       source.buffer=buffer;source.connect(filter);filter.connect(gain);gain.connect(arenaAudio.destination);
       source.start(now);source.stop(now+duration);
@@ -112,7 +112,7 @@ function sfx(type="card"){
       filter.frequency.setValueAtTime(type==="shuffle"?700:(type==="deal"?1200:1050),now);
       filter.Q.value=.35;
       gain.gain.setValueAtTime(.0001,now);
-      gain.gain.linearRampToValueAtTime(type==="shuffle"?.10:(type==="deal"?.065:(type==="draw"?.085:.08)),now+duration*.22);
+      gain.gain.linearRampToValueAtTime(5.0,now+duration*.22);
       gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
       source.buffer=buffer;source.connect(filter);filter.connect(gain);gain.connect(arenaAudio.destination);
       source.start(now);source.stop(now+duration);
