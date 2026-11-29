@@ -41,6 +41,28 @@ function sfx(type="card"){
     arenaAudio=arenaAudio||new AudioCtx();
     if(arenaAudio.state==="suspended")arenaAudio.resume();
     const now=arenaAudio.currentTime;
+    if(type==="transition"){
+      const duration=1.15;
+      const length=Math.floor(arenaAudio.sampleRate*duration);
+      const buffer=arenaAudio.createBuffer(1,length,arenaAudio.sampleRate);
+      const data=buffer.getChannelData(0);
+      for(let i=0;i<length;i++){
+        const t=i/length;
+        data[i]=(Math.random()*2-1)*Math.sin(Math.PI*t)*Math.pow(1-t,.4);
+      }
+      const source=arenaAudio.createBufferSource();
+      const filter=arenaAudio.createBiquadFilter();
+      const gain=arenaAudio.createGain();
+      filter.type="lowpass";
+      filter.frequency.setValueAtTime(240,now);
+      filter.frequency.exponentialRampToValueAtTime(900,now+.85);
+      gain.gain.setValueAtTime(.0001,now);
+      gain.gain.linearRampToValueAtTime(.075,now+.22);
+      gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
+      source.buffer=buffer;source.connect(filter);filter.connect(gain);gain.connect(arenaAudio.destination);
+      source.start(now);source.stop(now+duration);
+      return;
+    }
     if(type==="shuffle"||type==="card"||type==="draw"||type==="deal"){
       const duration=type==="shuffle"?2.8:(type==="deal"?.42:.48);
       const length=Math.floor(arenaAudio.sampleRate*duration);
@@ -75,8 +97,8 @@ function Card({card,back=false,disabled=false,onClick,index=0}){if(back)return <
 export default function App(){
 const [screen,setScreen]=useState("loading"),[progress,setProgress]=useState(0),[tip,setTip]=useState(0),[panel,setPanel]=useState(""),[game,setGame]=useState(fresh),[round,setRound]=useState(1),[pending,setPending]=useState(null),[launchGame,setLaunchGame]=useState(false),[handStyle,setHandStyle]=useState("fan"),[drawAnimating,setDrawAnimating]=useState(false),[theme,setTheme]=useState("dark"),[difficulty,setDifficulty]=useState("easy");
 useEffect(()=>{let tt=setInterval(()=>setTip(x=>(x+1)%TIPS.length),1800);return()=>clearInterval(tt);},[]);
-useEffect(()=>{if(screen!=="loading")return;let began=Date.now();let done=false;const t=setInterval(()=>{const p=Math.min(100,Math.round((Date.now()-began)/27));setProgress(p);if(p===100&&!done){done=true;clearInterval(t);setTimeout(()=>{setScreen(launchGame?"dealing":"menu");setLaunchGame(false);},500);}},35);return()=>clearInterval(t);},[screen,launchGame]);
-useEffect(()=>{if(screen!=="dealing")return;const t=setTimeout(()=>setScreen("game"),8500);return()=>clearTimeout(t);},[screen]);
+useEffect(()=>{if(screen!=="loading")return;let began=Date.now();let done=false;const t=setInterval(()=>{const p=Math.min(100,Math.round((Date.now()-began)/27));setProgress(p);if(p===100&&!done){done=true;clearInterval(t);setTimeout(()=>{sfx("transition");setScreen(launchGame?"dealing":"menu");setLaunchGame(false);},850);}},35);return()=>clearInterval(t);},[screen,launchGame]);
+useEffect(()=>{if(screen!=="dealing")return;const t=setTimeout(()=>{sfx("transition");setScreen("game");},8500);return()=>clearTimeout(t);},[screen]);
 const playable=card=>card.color==="wild"||card.color===game.activeColor||card.value===game.top.value;
 function draw(s,who,n=1){let x={...s,deck:[...s.deck],player:[...s.player],cpu:[...s.cpu]};for(let i=0;i<n&&x.deck.length;i++)x[who].push(x.deck.shift());return x;}
 function finish(x,who){if(!x[who].length){x.winner=who;x.message=who==="player"?"YOU OWN THE ARENA!":"CPU TAKES THIS ROUND!";}return x;}
