@@ -49,7 +49,7 @@ begin
   insert into public.uno_profiles(id, username, rank) values(auth.uid(), trim(p_username), coalesce(p_rank,'Bronze'))
   on conflict(id) do update set username=excluded.username, rank=excluded.rank, updated_at=now();
   loop
-    v_code := upper(substr(encode(gen_random_bytes(6),'hex'),1,6));
+    v_code := upper(substr(md5(gen_random_uuid()::text),1,6));
     exit when not exists(select 1 from public.uno_rooms r where r.code=v_code);
   end loop;
   insert into public.uno_rooms(code,host_id,max_players) values(v_code,auth.uid(),p_max_players) returning id into v_room_id;
