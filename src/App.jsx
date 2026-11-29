@@ -29,7 +29,7 @@ function loadingSound(){
     filter.frequency.exponentialRampToValueAtTime(1500,now+duration);
     filter.Q.value=.5;
     gain.gain.setValueAtTime(.0001,now);
-    gain.gain.linearRampToValueAtTime(.20,now+1.15);
+    gain.gain.linearRampToValueAtTime(.055,now+1.15);
     gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
     source.buffer=buffer;
     source.connect(filter);filter.connect(gain);gain.connect(arenaAudio.destination);
