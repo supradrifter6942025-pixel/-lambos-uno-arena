@@ -33,7 +33,7 @@ function loadingSound(){
     source.buffer=buffer;
     source.connect(filter);filter.connect(gain);gain.connect(arenaAudio.destination);
     source.start(now);source.stop(now+duration);
-  }catch(e){}
+  }catch(e){console.error('UNO audio error:',e);}
 }
 function startupSound(){
   try{
@@ -61,7 +61,7 @@ function startupSound(){
     gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
     source.buffer=buffer;source.connect(filter);filter.connect(gain);gain.connect(arenaAudio.destination);
     source.start(now);source.stop(now+duration);
-  }catch(e){}
+  }catch(e){console.error('UNO audio error:',e);}
 }
 function sfx(type="card"){
   try{
@@ -117,7 +117,7 @@ function sfx(type="card"){
       source.start(now);source.stop(now+duration);
       return;
     }
-  }catch(e){}
+  }catch(e){console.error('UNO audio error:',e);}
 }
 
 function deckMake(){let d=[];C.forEach(c=>{d.push({color:c,value:"0",id:c+"0"});for(let n=1;n<=9;n++){d.push({color:c,value:""+n,id:c+n+"a"},{color:c,value:""+n,id:c+n+"b"});}["Skip","Reverse","+2"].forEach(v=>d.push({color:c,value:v,id:c+v+"a"},{color:c,value:v,id:c+v+"b"}));});for(let i=0;i<4;i++)d.push({color:"wild",value:"WILD",id:"w"+i},{color:"wild",value:"+4",id:"p"+i});return d.sort(()=>Math.random()-.5);}
