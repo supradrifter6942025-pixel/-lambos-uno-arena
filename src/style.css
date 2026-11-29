@@ -186,3 +186,31 @@ button{font:inherit}
   72%{transform:translate(-34px,3px) rotate(-3deg)}
   100%{transform:translate(-31px,3px) scaleX(.78);opacity:0}
 }
+
+
+/* WIDER U-SHAPED FAN: cards arc upward in the middle instead of becoming a tight stack */
+.player-hand.hand-fan{justify-content:center;gap:0;padding:22px 12px 24px;overflow-x:auto}
+.player-hand.hand-fan .playing-card{margin-left:-5px;transform:rotate(var(--fan-angle)) translateY(var(--fan-lift));transform-origin:bottom center}
+.player-hand.hand-fan .playing-card:first-child{margin-left:0}
+.player-hand.hand-fan .playing-card:hover{transform:translateY(-20px) rotate(0deg) scale(1.1);z-index:12}
+@media(max-width:650px){.player-hand.hand-fan{justify-content:center;padding:18px 8px 22px}.player-hand.hand-fan .playing-card{margin-left:-5px}}
+
+/* Three-packet cut: top packet, bottom packet, then middle packet lifted onto the top */
+.deal-shuffle{top:48%;width:132px;height:170px}
+.deal-shuffle span{display:block!important;top:42px;width:42px;height:70px;border:2px solid #fff;border-radius:7px;background:repeating-linear-gradient(135deg,#7048df 0 7px,#30166e 7px 14px);box-shadow:3px 4px 0 #21104f,6px 8px 0 #fff,9px 12px 14px #0009;animation-duration:.72s;animation-timing-function:cubic-bezier(.25,.7,.25,1);animation-fill-mode:both}
+.deal-shuffle span:nth-child(1){left:3px;z-index:1;animation-name:packetTop}
+.deal-shuffle span:nth-child(2){right:3px;z-index:1;animation-name:packetBottom}
+.deal-shuffle span:nth-child(3){left:45px;top:28px;z-index:2;animation-name:packetMiddle}
+@keyframes packetTop{0%{transform:translate(-3px,0) rotate(-10deg)}28%{transform:translate(-20px,-22px) rotate(-17deg)}62%{transform:translate(20px,8px) rotate(8deg)}100%{transform:translate(34px,-2px) scale(.9);opacity:.25}}
+@keyframes packetBottom{0%{transform:translate(3px,0) rotate(10deg)}28%{transform:translate(20px,22px) rotate(17deg)}62%{transform:translate(-20px,-7px) rotate(-8deg)}100%{transform:translate(-34px,-2px) scale(.9);opacity:.25}}
+@keyframes packetMiddle{0%{transform:translateY(-14px) scale(.9)}35%{transform:translateY(-42px) rotate(3deg) scale(1.04)}70%{transform:translateY(10px) rotate(-3deg)}100%{transform:translateY(-5px) scale(.82);opacity:0}}
+@media(max-width:650px){.deal-shuffle{width:100px;height:135px}.deal-shuffle span{top:34px;width:34px;height:56px}.deal-shuffle span:nth-child(3){left:33px;top:23px}}
+
+/* Cards in the opening deal stay face-down; only card backs travel to each player */
+.deal-flight i{color:transparent!important;background:repeating-linear-gradient(135deg,#7048df 0 6px,#30166e 6px 12px)!important;border:2px solid #fff;box-shadow:3px 4px 0 #21104f,6px 8px 0 #fff,9px 12px 14px #0009}
+.deal-flight i:nth-child(n){color:transparent!important}
+
+/* Draw animation visibly leaves the deck and flies into the player's hand */
+.draw-flight-card{left:19%;top:53%;width:42px;height:61px}
+@keyframes drawToHand{0%{opacity:0;left:19%;top:53%;transform:translate(0,0) rotate(-12deg) scale(.78)}12%{opacity:1}48%{opacity:1;left:34%;top:66%;transform:rotate(8deg) scale(.9)}78%{opacity:1;left:47%;top:82%;transform:rotate(-5deg) scale(.84)}100%{opacity:0;left:51%;top:calc(100% - 88px);transform:translate(-50%,0) rotate(12deg) scale(.78)}}
+@media(max-width:650px){.draw-flight-card{left:12%;top:53%;width:34px;height:49px}@keyframes drawToHand{0%{opacity:0;left:12%;top:53%;transform:rotate(-12deg) scale(.75)}12%{opacity:1}48%{opacity:1;left:30%;top:66%;transform:rotate(8deg) scale(.9)}78%{opacity:1;left:44%;top:82%;transform:rotate(-5deg) scale(.84)}100%{opacity:0;left:51%;top:calc(100% - 75px);transform:translate(-50%,0) rotate(12deg) scale(.8)}}}
