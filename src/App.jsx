@@ -25,11 +25,11 @@ function loadingSound(){
     const filter=arenaAudio.createBiquadFilter();
     const gain=arenaAudio.createGain();
     filter.type="lowpass";
-    filter.frequency.setValueAtTime(320,now);
-    filter.frequency.exponentialRampToValueAtTime(620,now+duration);
+    filter.frequency.setValueAtTime(520,now);
+    filter.frequency.exponentialRampToValueAtTime(1500,now+duration);
     filter.Q.value=.5;
     gain.gain.setValueAtTime(.0001,now);
-    gain.gain.linearRampToValueAtTime(.14,now+.75);
+    gain.gain.linearRampToValueAtTime(.20,now+1.15);
     gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
     source.buffer=buffer;
     source.connect(filter);filter.connect(gain);gain.connect(arenaAudio.destination);
