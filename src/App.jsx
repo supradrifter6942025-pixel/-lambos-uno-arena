@@ -2,7 +2,8 @@ import React, { useEffect, useState } from "react";
 import "./style.css";
 const C=["red","blue","green","yellow"], HEX={red:"#ff4057",blue:"#348cff",green:"#20d99a",yellow:"#ffd84a"};
 const TIPS=["Save Wild cards for tricky moments.","Watch the active colour before every move.","A +4 can turn the whole match around.","Empty your hand before the bot does.","Keep an eye on the bot's remaining cards."];
-let arenaAudio;\nlet audioUnlocked=false;
+let arenaAudio;
+let audioUnlocked=false;
 function loadingSound(){
   try{
     const AudioCtx=window.AudioContext||window.webkitAudioContext;
