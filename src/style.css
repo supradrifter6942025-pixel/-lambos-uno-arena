@@ -257,3 +257,24 @@ button{font:inherit}
 .difficulty-switch button{font-size:7px;padding:7px 8px}
 .theme-setting:has(.difficulty-switch){align-items:flex-start}
 @media(max-width:650px){.difficulty-switch{gap:3px}.difficulty-switch button{font-size:6px;padding:7px 6px}}
+
+
+/* SMOOTHER OPENING: soft fade, gentle scale and settled landing between screens */
+@keyframes screenFadeIn{
+  0%{opacity:0;transform:translateY(16px) scale(.985);filter:blur(5px)}
+  65%{opacity:1;filter:blur(0)}
+  100%{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}
+}
+.menu-screen{animation:screenFadeIn .95s cubic-bezier(.2,.75,.25,1) both}
+.dealing-screen{
+  animation-name:dealSceneIn,dealSceneOut;
+  animation-duration:.75s,.65s;
+  animation-timing-function:cubic-bezier(.2,.75,.25,1),ease-in;
+  animation-delay:0s,7.85s;
+  animation-fill-mode:both,forwards;
+}
+@keyframes dealSceneIn{
+  0%{opacity:0;transform:scale(1.025);filter:blur(4px)}
+  100%{opacity:1;transform:scale(1);filter:blur(0)}
+}
+.arena-shell{animation:screenFadeIn .9s cubic-bezier(.2,.75,.25,1) both}
