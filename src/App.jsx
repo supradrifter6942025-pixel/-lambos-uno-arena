@@ -10,7 +10,7 @@ function loadingSound(){
     const AudioCtx=window.AudioContext||window.webkitAudioContext;
     if(!AudioCtx)return;
     arenaAudio=arenaAudio||new AudioCtx();
-    if(arenaAudio.state==="suspended")arenaAudio.resume();
+    if(arenaAudio.state==="suspended"){arenaAudio.resume().then(()=>loadingSound()).catch(()=>{});return;}
     const now=arenaAudio.currentTime;
     const duration=9.4;
     const length=Math.floor(arenaAudio.sampleRate*duration);
@@ -68,7 +68,7 @@ function sfx(type="card"){
     const AudioCtx=window.AudioContext||window.webkitAudioContext;
     if(!AudioCtx)return;
     arenaAudio=arenaAudio||new AudioCtx();
-    if(arenaAudio.state==="suspended")arenaAudio.resume();
+    if(arenaAudio.state==="suspended"){arenaAudio.resume().then(()=>sfx(type)).catch(()=>{});return;}
     const now=arenaAudio.currentTime;
     if(type==="transition"){
       const duration=1.15;
