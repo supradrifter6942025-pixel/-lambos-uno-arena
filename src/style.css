@@ -252,3 +252,8 @@ button{font:inherit}
 .theme-switch button{border:0;border-radius:16px;padding:7px 10px;background:transparent;color:#aeb0ca;font-size:8px;font-weight:900;letter-spacing:.7px;cursor:pointer}
 .theme-switch button.selected{background:#ffcf4b;color:#20172a;box-shadow:0 2px 8px #0004}
 @media(max-width:650px){.theme-setting{gap:7px}.theme-switch button{padding:7px 8px}}
+
+.difficulty-switch{max-width:100%;flex-wrap:wrap;justify-content:flex-end}
+.difficulty-switch button{font-size:7px;padding:7px 8px}
+.theme-setting:has(.difficulty-switch){align-items:flex-start}
+@media(max-width:650px){.difficulty-switch{gap:3px}.difficulty-switch button{font-size:6px;padding:7px 6px}}
