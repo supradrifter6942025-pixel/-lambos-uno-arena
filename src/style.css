@@ -283,3 +283,12 @@ button{font:inherit}
 /* Soft, cinematic fade between arena screens */
 @keyframes screenFlow{0%{opacity:0;filter:blur(7px);transform:scale(1.018)}55%{opacity:.82;filter:blur(1.5px)}100%{opacity:1;filter:blur(0);transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){.loading-screen,.dealing-screen,.menu-screen,.arena-shell{animation:none}}
+
+.multiplayer-launch{position:relative;display:flex;align-items:center;gap:13px;width:min(275px,85vw);margin-top:12px;padding:13px 16px;border:1px solid #a98cff77;border-radius:12px;background:linear-gradient(110deg,#35256c,#171a38);color:#fff;text-align:left;cursor:pointer;box-shadow:0 8px 28px #8060ff2e;transition:transform .2s,box-shadow .2s}
+.multiplayer-launch:hover{transform:translateY(-3px);box-shadow:0 12px 34px #8060ff55}
+.multiplayer-launch-badge{position:absolute;right:12px;top:-9px;padding:4px 8px;border-radius:20px;background:#ffcf4b;color:#21172a;font-size:8px;font-weight:1000;letter-spacing:1px;box-shadow:0 3px 10px #0006}
+.multiplayer-launch-icon{font-size:26px;color:#c9b8ff}
+.multiplayer-launch>span:nth-child(3){display:flex;flex-direction:column;gap:3px}
+.multiplayer-launch b{font-size:11px;letter-spacing:1.7px}
+.multiplayer-launch small{font-size:7px;letter-spacing:1.2px;color:#b6b2d4}
+.multiplayer-launch-arrow{margin-left:auto;color:#ffcf4b;font-size:19px}
