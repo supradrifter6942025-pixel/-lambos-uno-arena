@@ -40,7 +40,7 @@ function startupSound(){
     const AudioCtx=window.AudioContext||window.webkitAudioContext;
     if(!AudioCtx)return;
     arenaAudio=arenaAudio||new AudioCtx();
-    if(arenaAudio.state==="suspended")arenaAudio.resume();
+    if(arenaAudio.state==="suspended"){arenaAudio.resume().then(()=>startupSound()).catch(()=>{});return;}
     const now=arenaAudio.currentTime,duration=1.65;
     const length=Math.floor(arenaAudio.sampleRate*duration);
     const buffer=arenaAudio.createBuffer(1,length,arenaAudio.sampleRate);
