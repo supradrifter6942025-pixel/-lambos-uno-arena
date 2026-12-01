@@ -3,6 +3,7 @@ import { supabase } from "./supabase";
 import "./multiplayer.css";
 import "./multiplayer-game.css";
 
+let multiAudio;function multiSfx(kind="card"){try{const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;multiAudio=multiAudio||new Ctx();if(multiAudio.state==="suspended")multiAudio.resume();const now=multiAudio.currentTime,dur=kind==="shuffle"?1.1:.22,n=Math.floor(multiAudio.sampleRate*dur),buf=multiAudio.createBuffer(1,n,multiAudio.sampleRate),data=buf.getChannelData(0);for(let i=0;i<n;i++){const t=i/n;data[i]=(Math.random()*2-1)*Math.sin(Math.PI*t)*(kind==="shuffle"?.22:.12);}const src=multiAudio.createBufferSource(),filter=multiAudio.createBiquadFilter(),gain=multiAudio.createGain();filter.type="lowpass";filter.frequency.value=kind==="shuffle"?1500:2400;gain.gain.value=kind==="shuffle"?.12:.16;src.buffer=buf;src.connect(filter);filter.connect(gain);gain.connect(multiAudio.destination);src.start(now);}catch(e){}}
 const RANKS = [
   { name: "Bronze", min: 0, icon: "🥉" },
   { name: "Silver", min: 3, icon: "🥈" },
@@ -61,10 +62,10 @@ function MultiplayerGame({room,players,userId,onLeave}) {
     return()=>{alive=false;supabase.removeChannel(ch);};
   },[room.id]);
   async function publish(next){setBusy(true);setError("");const {error:e}=await supabase.from("uno_game_state").update({state:next,updated_at:new Date().toISOString()}).eq("room_id",room.id);if(e)setError(e.message);else setGame(next);setBusy(false);}
-  async function start(){if(players.length<2){setError("You need at least 2 players.");return;}setBusy(true);setError("");const next=newGame(players.map(p=>({user_id:p.user_id,username:p.username,rank:p.rank})));const {error:e}=await supabase.from("uno_game_state").insert({room_id:room.id,state:next});if(e){setError(e.message);setBusy(false);return;}setGame(next);setBusy(false);}
+  async function start(){multiSfx("shuffle");if(players.length<2){setError("You need at least 2 players.");return;}setBusy(true);setError("");const next=newGame(players.map(p=>({user_id:p.user_id,username:p.username,rank:p.rank})));const {error:e}=await supabase.from("uno_game_state").insert({room_id:room.id,state:next});if(e){setError(e.message);setBusy(false);return;}setGame(next);setBusy(false);}
   function reshuffle(g){if(g.deck.length)return g;const discard=[...g.discard];const top=discard.pop();return {...g,deck:discard.sort(()=>Math.random()-.5),discard:[top]};}
-  async function draw(){if(!myTurn||busy)return;let g=reshuffle({...game,players:game.players.map(p=>({...p,hand:[...p.hand]})),deck:[...game.deck],discard:[...game.discard]});if(!g.deck.length){setError("No cards left to draw.");return;}g.players[g.turn].hand.push(g.deck.shift());g.turn=(g.turn+g.direction+g.players.length)%g.players.length;g.message=me.username+" drew a card.";await publish(g);}
-  async function play(card,color){if(!myTurn||busy)return;if(card.color!=="wild"&&card.color!==game.activeColor&&card.value!==game.discard[game.discard.length-1].value)return;if(card.color==="wild"&&!color){setChooseWild(card.id);return;}
+  async function draw(){if(!myTurn||busy)return;multiSfx("draw");let g=reshuffle({...game,players:game.players.map(p=>({...p,hand:[...p.hand]})),deck:[...game.deck],discard:[...game.discard]});if(!g.deck.length){setError("No cards left to draw.");return;}g.players[g.turn].hand.push(g.deck.shift());g.turn=(g.turn+g.direction+g.players.length)%g.players.length;g.message=me.username+" drew a card.";await publish(g);}
+  async function play(card,color){if(!myTurn||busy)return;multiSfx("card");if(card.color!=="wild"&&card.color!==game.activeColor&&card.value!==game.discard[game.discard.length-1].value)return;if(card.color==="wild"&&!color){setChooseWild(card.id);return;}
     const g={...game,players:game.players.map(p=>({...p,hand:[...p.hand]})),deck:[...game.deck],discard:[...game.discard]};
     const p=g.players[g.turn];p.hand=p.hand.filter(c=>c.id!==card.id);g.discard.push(card);g.activeColor=card.color==="wild"?color:card.color;
     if(!p.hand.length){g.winner=p.user_id;g.message=p.username+" WINS THE MATCH!";await publish(g);return;}
