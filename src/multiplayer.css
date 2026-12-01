@@ -28,3 +28,27 @@
 @media(max-width:600px){.multi-screen{padding:0 12px 25px}.multi-header{height:65px;gap:8px}.multi-back{padding:8px;font-size:7px}.multi-brand b{font-size:8px}.multi-brand small{font-size:6px}.multi-new{font-size:6px;padding:6px 8px}.multi-main{margin-top:24px}.multi-profile{grid-template-columns:42px 1fr;gap:9px}.multi-avatar{width:40px;height:40px}.multi-name-field{grid-column:1/-1}.multi-room-grid{grid-template-columns:1fr}.multi-panel p{min-height:0}.multi-rank-track{gap:4px}.rank-step{padding:8px 1px}.rank-step b{font-size:7px}.rank-step small{font-size:6px}.multi-room-code strong{font-size:25px;letter-spacing:5px}.multi-room-code button{margin-left:0}.multi-player{gap:7px;padding:8px}.multi-ready{font-size:6px}}
 
 .arena-bag-button{position:fixed;z-index:30;left:50%;bottom:12px;transform:translateX(-50%);width:43px;height:43px;border-radius:50%;border:1px solid #ffcf4b88;background:#17152d;color:#fff;font-size:21px;box-shadow:0 5px 22px #0009;cursor:pointer}.bag-item{display:inline-flex;margin:5px;padding:10px 13px;border:1px solid #ffffff30;border-radius:9px;background:#242044;color:#fff;font-weight:900}
+
+/* Keep the online lobby and match at the same compact scale as the bot arena */
+.multi-main{width:min(680px,100%);margin:18px auto 0}
+.multi-main h1{font-size:clamp(38px,7vw,58px)}
+.multi-subtitle{margin:6px 0 14px}
+.multi-profile{padding:10px}
+.multi-rank-track{margin:8px 0 12px}
+.multi-panel{padding:13px}
+.multi-panel h2{font-size:22px}
+.multi-lobby{padding:12px}
+@media(max-width:600px){
+ .multi-main{margin:12px auto 0}
+ .multi-main h1{font-size:42px}
+ .multi-subtitle{margin:5px 0 10px}
+ .multi-profile{padding:9px}
+ .multi-rank-track{margin:7px 0 9px}
+ .multi-room-grid{grid-template-columns:1fr 1fr;gap:8px}
+ .multi-panel{padding:10px}
+ .multi-panel p{font-size:9px;margin-bottom:9px}
+ .multi-panel h2{font-size:19px}
+ .multi-primary,.multi-secondary{padding:10px;margin-top:9px}
+ .multi-lobby{padding:9px}
+ .multi-main>.multi-eyebrow{font-size:7px}
+}
