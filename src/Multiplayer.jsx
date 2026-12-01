@@ -33,10 +33,26 @@ function MultiplayerGame({room,players,userId,onLeave}) {
   const [game,setGame]=useState(null);
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
+  const [onlineIds,setOnlineIds]=useState([]);
   const [chooseWild,setChooseWild]=useState(null);
   const current=game?.players?.[game.turn];
   const me=game?.players?.find(p=>p.user_id===userId);
   const myTurn=!!me&&current?.user_id===userId&&!game?.winner;
+  useEffect(()=>{
+    if(!userId)return;
+    const presence=supabase.channel("uno-presence-"+room.id,{config:{presence:{key:userId}}})
+      .on("presence",{event:"sync"},()=>{
+        const state=presence.presenceState();
+        const ids=Object.entries(state).flatMap(([key,metas])=>metas.map(meta=>meta.user_id||key));
+        setOnlineIds([...new Set(ids)]);
+      })
+      .subscribe(async status=>{
+        if(status==="SUBSCRIBED"){
+          await presence.track({user_id:userId,online_at:new Date().toISOString()});
+        }
+      });
+    return()=>{supabase.removeChannel(presence);};
+  },[room.id,userId]);
   useEffect(()=>{
     let alive=true;
     async function load(){const {data,error:e}=await supabase.from("uno_game_state").select("state").eq("room_id",room.id).maybeSingle();if(alive&&data?.state)setGame(data.state);if(alive&&e)setError(e.message);}
@@ -62,7 +78,7 @@ function MultiplayerGame({room,players,userId,onLeave}) {
   if(game.winner)return <section className="live-game"><div className="live-winner">🏆 {game.players.find(p=>p.user_id===game.winner)?.username} WINS!</div><p>{game.message}</p><button className="multi-secondary" onClick={onLeave}>BACK TO ROOMS</button></section>;
   return <section className="live-game">
     <div className="live-game-head"><div><small>LIVE MULTIPLAYER MATCH</small><h2>UNO ARENA</h2></div><button className="multi-secondary" onClick={onLeave}>LEAVE</button></div>
-    <div className="live-seats">{game.players.map((p,i)=><div className={"live-seat "+(i===game.turn?"is-turn":"")} key={p.user_id}><b>{p.username}{p.user_id===userId?" (YOU)":""}</b><span>{p.hand.length} cards</span>{i===game.turn&&<em>YOUR TURN</em>}</div>)}</div>
+    <div className="live-seats">{game.players.map((p,i)=>{const connected=onlineIds.includes(p.user_id);return <div className={"live-seat "+(i===game.turn?"is-turn":"")} key={p.user_id}><b>{p.username}{p.user_id===userId?" (YOU)":""}</b><span>{p.hand.length} cards</span><span className={"live-signal "+(connected?"is-online":"is-offline")} title={connected?"Opponent connected":"Opponent disconnected"} aria-label={connected?"Connected":"Disconnected"}><i/><i/><i/><small>{connected?"ONLINE":"OFFLINE"}</small></span>{i===game.turn&&<em>YOUR TURN</em>}</div>})}</div>
     <p className="live-message">{game.message}</p>
     <div className="live-table"><div className="live-discard"><span className={"live-card "+game.discard[game.discard.length-1].color}>{game.discard[game.discard.length-1].value}</span><small>ACTIVE: {game.activeColor.toUpperCase()}</small></div></div>
     {chooseWild&&<div className="live-colors"><b>CHOOSE A COLOUR</b>{COLORS.map(c=><button key={c} className={"live-color "+c} onClick={()=>play(me.hand.find(x=>x.id===chooseWild),c)}>{c}</button>)}</div>}
