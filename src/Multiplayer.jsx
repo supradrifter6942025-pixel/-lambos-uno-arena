@@ -34,7 +34,7 @@ function MultiplayerGame({room,players,userId,onLeave}) {
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
   const [onlineIds,setOnlineIds]=useState([]);
-  const [chooseWild,setChooseWild]=useState(null);
+  const [chooseWild,setChooseWild]=useState(null);\n  const [bagOpen,setBagOpen]=useState(false),[bagCards,setBagCards]=useState([]);
   const current=game?.players?.[game.turn];
   const me=game?.players?.find(p=>p.user_id===userId);
   const myTurn=!!me&&current?.user_id===userId&&!game?.winner;
@@ -83,8 +83,8 @@ function MultiplayerGame({room,players,userId,onLeave}) {
     <div className="live-table"><div className="live-discard"><span className={"live-card "+game.discard[game.discard.length-1].color}>{game.discard[game.discard.length-1].value}</span><small>ACTIVE: {game.activeColor.toUpperCase()}</small></div></div>
     {chooseWild&&<div className="live-colors"><b>CHOOSE A COLOUR</b>{COLORS.map(c=><button key={c} className={"live-color "+c} onClick={()=>play(me.hand.find(x=>x.id===chooseWild),c)}>{c}</button>)}</div>}
     <div className="live-hand-title">{myTurn?"YOUR TURN — PLAY A CARD":"YOUR HAND"}</div>
-    <div className="live-hand">{me?.hand.map(card=><button key={card.id} disabled={!myTurn||busy||(card.color!=="wild"&&card.color!==game.activeColor&&card.value!==game.discard[game.discard.length-1].value)} className={"live-card "+card.color} onClick={()=>play(card)}>{card.value}</button>)}</div>
-    <button className="multi-primary live-draw" disabled={!myTurn||busy} onClick={draw}>{busy?"SYNCING…":"DRAW A CARD"}</button>
+    <div className="live-hand live-hand-fan">{me?.hand.map((card,i)=><button key={card.id} style={{"--fan":(i-(me.hand.length-1)/2)*5+"deg","--lift":Math.abs(i-(me.hand.length-1)/2)*2+"px"}} disabled={!myTurn||busy||(card.color!=="wild"&&card.color!==game.activeColor&&card.value!==game.discard[game.discard.length-1].value)} className={"live-card "+card.color} onClick={()=>play(card)}>{card.value}</button>)}</div>
+    <div className="live-bottom-actions"><button className="live-bag-button" onClick={()=>setBagOpen(v=>!v)} aria-label="Open power-up bag">🎒</button><button className="multi-primary live-draw" disabled={!myTurn||busy} onClick={draw}>{busy?"SYNCING…":"DRAW A CARD"}</button></div>{bagOpen&&<div className="live-bag-panel"><b>POWER-UP BAG</b>{bagCards.map(card=><button key={card.id} onClick={()=>setError("Power-up consumption needs its secure wallet-use action before it can be played.")}>{card.color.toUpperCase()} {card.value}</button>)}{bagCards.length===0&&<small>No power cards yet — visit the shop.</small>}</div>}
     {error&&<p className="multi-error">{error}</p>}
   </section>;
 }
