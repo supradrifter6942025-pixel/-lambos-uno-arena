@@ -35,7 +35,8 @@ function MultiplayerGame({room,players,userId,onLeave}) {
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
   const [onlineIds,setOnlineIds]=useState([]);
-  const [chooseWild,setChooseWild]=useState(null);\n  const [bagOpen,setBagOpen]=useState(false),[bagCards,setBagCards]=useState([]);
+  const [chooseWild,setChooseWild]=useState(null); 
+  const [bagOpen,setBagOpen]=useState(false),[bagCards,setBagCards]=useState([]);
   const current=game?.players?.[game.turn];
   const me=game?.players?.find(p=>p.user_id===userId);
   const myTurn=!!me&&current?.user_id===userId&&!game?.winner;
